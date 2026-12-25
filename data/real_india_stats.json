@@ -1,0 +1,88 @@
+{
+  "source": "devang-m/RoadAccidentsInIndia (MoRTH 2014 state-wise dataset, raw CSV)",
+  "year": 2014,
+  "statesCount": 36,
+  "totals": {
+    "roadDefectAccidents": 8356,
+    "roadDefectKilled": 3463,
+    "poorLightAccidents": 4210,
+    "poorLightKilled": 1802,
+    "driverFaultAccidents": 378992,
+    "driverFaultKilled": 102878
+  },
+  "topStatesByRoadDefectKilled": [
+    {
+      "state": "Uttar Pradesh",
+      "roadDefectAccidents": 2719,
+      "roadDefectKilled": 1468,
+      "poorLightAccidents": 1475,
+      "poorLightKilled": 807,
+      "driverFaultAccidents": 7661,
+      "driverFaultKilled": 4047
+    },
+    {
+      "state": "West Bengal",
+      "roadDefectAccidents": 630,
+      "roadDefectKilled": 335,
+      "poorLightAccidents": 202,
+      "poorLightKilled": 93,
+      "driverFaultAccidents": 5952,
+      "driverFaultKilled": 2680
+    },
+    {
+      "state": "Bihar",
+      "roadDefectAccidents": 446,
+      "roadDefectKilled": 252,
+      "poorLightAccidents": 329,
+      "poorLightKilled": 168,
+      "driverFaultAccidents": 5008,
+      "driverFaultKilled": 2646
+    },
+    {
+      "state": "Madhya Pradesh",
+      "roadDefectAccidents": 1446,
+      "roadDefectKilled": 225,
+      "poorLightAccidents": 417,
+      "poorLightKilled": 55,
+      "driverFaultAccidents": 41275,
+      "driverFaultKilled": 6740
+    },
+    {
+      "state": "Telangana",
+      "roadDefectAccidents": 494,
+      "roadDefectKilled": 194,
+      "poorLightAccidents": 148,
+      "poorLightKilled": 73,
+      "driverFaultAccidents": 16344,
+      "driverFaultKilled": 5357
+    },
+    {
+      "state": "Andhra Pradesh",
+      "roadDefectAccidents": 285,
+      "roadDefectKilled": 192,
+      "poorLightAccidents": 191,
+      "poorLightKilled": 76,
+      "driverFaultAccidents": 21359,
+      "driverFaultKilled": 6743
+    },
+    {
+      "state": "Chhattisgarh",
+      "roadDefectAccidents": 440,
+      "roadDefectKilled": 142,
+      "poorLightAccidents": 352,
+      "poorLightKilled": 90,
+      "driverFaultAccidents": 9108,
+      "driverFaultKilled": 2458
+    },
+    {
+      "state": "Jharkhand",
+      "roadDefectAccidents": 223,
+      "roadDefectKilled": 137,
+      "poorLightAccidents": 79,
+      "poorLightKilled": 49,
+      "driverFaultAccidents": 2961,
+      "driverFaultKilled": 1354
+    }
+  ],
+  "note": "Historical 2014 MoRTH CSV used alongside 2024 hackathon-brief summary stats (36.3 deaths/100 accidents, 70.8% rural)."
+}

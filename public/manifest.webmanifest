@@ -1,0 +1,16 @@
+{
+  "name": "CrashBeacon",
+  "short_name": "CrashBeacon",
+  "description": "Speed-breaker warnings, crash detection with fire/trapped flags, SMS fallback, and authority road-fix list.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#080F1E",
+  "theme_color": "#DC2626",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

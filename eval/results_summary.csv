@@ -1,0 +1,15 @@
+id,category,expect_crash,detected_crash,correct,expect_warning,warning_triggered,warning_dist_m,peak_g,alert_latency_s,rollover,sms_chars,rejected_reason,harsh_jolts
+breaker_crash_rollover,true_crash,true,true,true,true,true,161.1,8.37,12.5,true,112,,1
+highway_pole_fire,true_crash,true,true,true,false,false,,10.88,12.5,true,120,,0
+frontal_collision,true_crash,true,true,true,false,false,,7.51,12.5,false,94,,0
+tbone_side_impact,true_crash,true,true,true,false,false,,6.25,12.5,false,98,,0
+low_speed_rollover,true_crash,true,true,true,false,false,,2.63,12.5,true,106,,1
+crash_zero_data_tunnel,true_crash,true,true,true,false,false,,7.51,12.5,false,95,,0
+harsh_breaker_warn_slow,non_crash,false,false,true,true,true,51.4,0.35,,false,,,0
+harsh_breaker_fast_jolt,non_crash,false,false,true,true,true,94.4,2.83,,false,,,1
+deep_pothole,non_crash,false,false,true,false,false,,3.45,,false,,BREAKER_OR_POTHOLE,1
+hard_brake,non_crash,false,false,true,false,false,,0.97,,false,,,0
+phone_drop_in_car,non_crash,false,false,true,false,false,,7.37,,false,,PHONE_DROP,0
+normal_cruise,non_crash,false,false,true,false,false,,0.47,,false,,,0
+known_limitation_low_speed_scrape,boundary_miss,true,false,false,false,false,,2.52,,false,,,1
+known_limitation_phone_drop_at_stop,boundary_false,false,true,false,false,false,,6.4,12.5,true,110,,0

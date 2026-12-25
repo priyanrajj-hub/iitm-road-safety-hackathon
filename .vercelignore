@@ -1,0 +1,8 @@
+data/real_datasets/
+docs/CrashBeacon_Demo.mp4
+docs/CrashBeacon_Pitch.pptx
+docs/assets/
+tests/
+hardware/
+.git/
+node_modules/

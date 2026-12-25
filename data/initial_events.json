@@ -1,0 +1,17 @@
+{
+  "note": "SYNTHETIC SAMPLE EVENTS for Authority Fix-List demonstration. Not real crash records.",
+  "events": [
+    { "id": "EVT-1001", "type": "harsh_jolt", "lat": 12.88524, "lon": 80.09811, "peakG": 2.95, "speedKmh": 78, "timestamp": "2026-12-20T21:14:00+05:30", "night": true, "breakerId": "BRK-03", "source": "synthetic_sample" },
+    { "id": "EVT-1002", "type": "harsh_jolt", "lat": 12.88518, "lon": 80.09805, "peakG": 3.40, "speedKmh": 86, "timestamp": "2026-12-21T22:41:00+05:30", "night": true, "breakerId": "BRK-03", "source": "synthetic_sample" },
+    { "id": "EVT-1003", "type": "harsh_jolt", "lat": 12.88522, "lon": 80.09809, "peakG": 2.65, "speedKmh": 71, "timestamp": "2026-12-22T05:18:00+05:30", "night": true, "breakerId": "BRK-03", "source": "synthetic_sample" },
+    { "id": "EVT-1004", "type": "harsh_jolt", "lat": 12.88515, "lon": 80.09803, "peakG": 3.10, "speedKmh": 82, "timestamp": "2026-12-23T19:52:00+05:30", "night": true, "breakerId": "BRK-03", "source": "synthetic_sample" },
+    { "id": "EVT-1005", "type": "harsh_jolt", "lat": 12.91363, "lon": 80.11309, "peakG": 2.45, "speedKmh": 58, "timestamp": "2026-12-21T18:45:00+05:30", "night": true, "breakerId": "BRK-01", "source": "synthetic_sample" },
+    { "id": "EVT-1006", "type": "harsh_jolt", "lat": 12.91358, "lon": 80.11303, "peakG": 2.75, "speedKmh": 64, "timestamp": "2026-12-22T20:10:00+05:30", "night": true, "breakerId": "BRK-01", "source": "synthetic_sample" },
+    { "id": "EVT-1007", "type": "breaker_report", "lat": 12.91361, "lon": 80.11307, "peakG": 0, "speedKmh": 42, "timestamp": "2026-12-22T08:12:00+05:30", "night": false, "breakerId": "BRK-01", "note": "No signboard or reflective paint", "source": "synthetic_sample" },
+    { "id": "EVT-1008", "type": "harsh_jolt", "lat": 12.86483, "lon": 80.08727, "peakG": 2.55, "speedKmh": 68, "timestamp": "2026-12-23T23:05:00+05:30", "night": true, "breakerId": "BRK-05", "source": "synthetic_sample" },
+    { "id": "EVT-1009", "type": "harsh_jolt", "lat": 12.86478, "lon": 80.08723, "peakG": 2.88, "speedKmh": 74, "timestamp": "2026-12-24T04:15:00+05:30", "night": true, "breakerId": "BRK-05", "source": "synthetic_sample" },
+    { "id": "EVT-1010", "type": "harsh_jolt", "lat": 12.89986, "lon": 80.10584, "peakG": 1.95, "speedKmh": 52, "timestamp": "2026-12-24T13:20:00+05:30", "night": false, "breakerId": "BRK-02", "source": "synthetic_sample" },
+    { "id": "EVT-1011", "type": "unmapped_jolt", "lat": 12.87890, "lon": 80.09472, "peakG": 2.80, "speedKmh": 73, "timestamp": "2026-12-24T21:40:00+05:30", "night": true, "breakerId": null, "note": "Possible new unmapped hump / sunken patch", "source": "synthetic_sample" },
+    { "id": "EVT-1012", "type": "unmapped_jolt", "lat": 12.87894, "lon": 80.09476, "peakG": 2.60, "speedKmh": 67, "timestamp": "2026-12-25T05:55:00+05:30", "night": true, "breakerId": null, "note": "Repeated jolt at KM 5.7", "source": "synthetic_sample" }
+  ]
+}

@@ -1,0 +1,8 @@
+node_modules/
+.vercel/
+data/runtime_events.json
+.DS_Store
+Thumbs.db
+*.log
+
+.vercel

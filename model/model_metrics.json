@@ -1,0 +1,270 @@
+{
+  "generatedAt": "2026-12-25T20:43:39.823988",
+  "datasets": {
+    "intelligentPotholeDetection": {
+      "repo": "https://github.com/shouvikmani/Intelligent-Pothole-Detection",
+      "files": 10,
+      "windows": 1200,
+      "detail": [
+        {
+          "file": "bad1_sensors.csv",
+          "rows": 512,
+          "windows": 100,
+          "acc_med": 1.004,
+          "gyro_p99": 0.953,
+          "duration_s": 102.1,
+          "label": "bad"
+        },
+        {
+          "file": "bad2_sensors.csv",
+          "rows": 263,
+          "windows": 51,
+          "acc_med": 0.993,
+          "gyro_p99": 0.946,
+          "duration_s": 52.5,
+          "label": "bad"
+        },
+        {
+          "file": "bad3_sensors.csv",
+          "rows": 280,
+          "windows": 54,
+          "acc_med": 1.007,
+          "gyro_p99": 1.222,
+          "duration_s": 55.8,
+          "label": "bad"
+        },
+        {
+          "file": "bad4_sensors.csv",
+          "rows": 746,
+          "windows": 146,
+          "acc_med": 1.004,
+          "gyro_p99": 0.759,
+          "duration_s": 151.8,
+          "label": "bad"
+        },
+        {
+          "file": "bad5_sensors.csv",
+          "rows": 298,
+          "windows": 57,
+          "acc_med": 1.001,
+          "gyro_p99": 0.955,
+          "duration_s": 59.3,
+          "label": "bad"
+        },
+        {
+          "file": "good10_sensors.csv",
+          "rows": 310,
+          "windows": 60,
+          "acc_med": 0.982,
+          "gyro_p99": 0.482,
+          "duration_s": 61.7,
+          "label": "good"
+        },
+        {
+          "file": "good1_sensors.csv",
+          "rows": 550,
+          "windows": 108,
+          "acc_med": 0.996,
+          "gyro_p99": 0.277,
+          "duration_s": 109.8,
+          "label": "good"
+        },
+        {
+          "file": "good2_sensors.csv",
+          "rows": 580,
+          "windows": 114,
+          "acc_med": 0.999,
+          "gyro_p99": 0.664,
+          "duration_s": 115.8,
+          "label": "good"
+        },
+        {
+          "file": "good3_sensors.csv",
+          "rows": 1417,
+          "windows": 281,
+          "acc_med": 0.991,
+          "gyro_p99": 0.445,
+          "duration_s": 283.2,
+          "label": "good"
+        },
+        {
+          "file": "good4_sensors.csv",
+          "rows": 1155,
+          "windows": 229,
+          "acc_med": 0.991,
+          "gyro_p99": 0.517,
+          "duration_s": 230.8,
+          "label": "good"
+        }
+      ]
+    },
+    "driverBehaviorDataset": {
+      "repo": "https://github.com/umi001/driverBehaviorDataset",
+      "trips": 3,
+      "windows": 47,
+      "detail": [
+        {
+          "trip": "16",
+          "samples": 64645,
+          "labeled_events": 16,
+          "duration_s": 1269.1
+        },
+        {
+          "trip": "17",
+          "samples": 20675,
+          "labeled_events": 14,
+          "duration_s": 405.8
+        },
+        {
+          "trip": "20",
+          "samples": 30014,
+          "labeled_events": 17,
+          "duration_s": 589.1
+        }
+      ]
+    },
+    "indiaMoRTH2014": {
+      "repo": "https://github.com/devang-m/RoadAccidentsInIndia",
+      "states": 36,
+      "totals": {
+        "roadDefectAccidents": 8356,
+        "roadDefectKilled": 3463,
+        "poorLightAccidents": 4210,
+        "poorLightKilled": 1802,
+        "driverFaultAccidents": 378992,
+        "driverFaultKilled": 102878
+      }
+    },
+    "physicsAugmented": {
+      "phoneDropWindows": 180,
+      "severeCrashWindows": 240,
+      "note": "Public smartphone datasets lack severe injury crashes & intentional phone drops; augmented deterministically and reported separately from real-only metrics."
+    }
+  },
+  "realOnlyHoldout": {
+    "task": "Binary: NORMAL_ROAD vs ROUGH_OR_HARSH (100% real smartphone IMU, grouped by file/trip)",
+    "trainWindows": 874,
+    "testWindows": 373,
+    "heldOutGroups": [
+      "db_trip_16",
+      "db_trip_20",
+      "ipd_bad2_sensors",
+      "ipd_good10_sensors",
+      "ipd_good4_sensors"
+    ],
+    "randomForestAccuracy": 0.9491,
+    "randomForestMacroF1": 0.9254,
+    "logisticRegressionAccuracy": 0.9196,
+    "falseCrashAlarmsOnRealHoldout": 0,
+    "falseCrashAlarmsAcrossAllRealWindows": 0,
+    "totalRealWindows": 1247
+  },
+  "hybrid4ClassModel": {
+    "modelType": "RandomForestClassifier (18 trees, max_depth=6)",
+    "classes": [
+      "NORMAL_ROAD",
+      "ROUGH_OR_HARSH",
+      "PHONE_DROP",
+      "SEVERE_CRASH"
+    ],
+    "trainWindows": 1210,
+    "testWindows": 457,
+    "accuracy": 0.9519,
+    "macroF1": 0.9566,
+    "confusionMatrix": [
+      [
+        281,
+        16,
+        0,
+        0
+      ],
+      [
+        6,
+        70,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        36,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        48
+      ]
+    ],
+    "perClass": {
+      "NORMAL_ROAD": {
+        "precision": 0.979,
+        "recall": 0.946,
+        "f1": 0.962,
+        "support": 297
+      },
+      "ROUGH_OR_HARSH": {
+        "precision": 0.814,
+        "recall": 0.921,
+        "f1": 0.864,
+        "support": 76
+      },
+      "PHONE_DROP": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 36
+      },
+      "SEVERE_CRASH": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 48
+      }
+    },
+    "modelJsonSizeKb": 34.4
+  },
+  "featureImportance": [
+    {
+      "feature": "std_lin_g",
+      "importance": 0.1752
+    },
+    {
+      "feature": "max_jerk_gs",
+      "importance": 0.1658
+    },
+    {
+      "feature": "peak_lin_g",
+      "importance": 0.1599
+    },
+    {
+      "feature": "freefall_frac",
+      "importance": 0.1366
+    },
+    {
+      "feature": "mean_lin_g",
+      "importance": 0.1068
+    },
+    {
+      "feature": "high_g_frac",
+      "importance": 0.0906
+    },
+    {
+      "feature": "peak_vert_ratio",
+      "importance": 0.0695
+    },
+    {
+      "feature": "peak_gyro_dps",
+      "importance": 0.0596
+    },
+    {
+      "feature": "rms_gyro_dps",
+      "importance": 0.0244
+    },
+    {
+      "feature": "tilt_change_deg",
+      "importance": 0.0116
+    }
+  ]
+}

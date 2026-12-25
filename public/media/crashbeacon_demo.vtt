@@ -1,0 +1,52 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.000
+India recorded 36.3 deaths per 100 road crashes in 2024 â€” CrashBeacon links warning, ML crash rescue, and road repair.
+
+00:00:05.000 --> 00:00:10.000
+Built with 1,247 real smartphone IMU windows, an optional ESP32 backup node, and a live Vercel web app.
+
+00:00:10.000 --> 00:00:14.211
+Approaching unmarked BRK-03 at 92 km/h â€” early warning fires with live 18-tree RF
+
+00:00:14.211 --> 00:00:15.811
+8.4 g divider impact + 155Â° rollover confirmed â€” 10 s cancel countdown started
+
+00:00:15.811 --> 00:00:19.904
+One-tap FIRE & TRAPPED flags attach extinguisher & cutter dispatch hints
+
+00:00:19.904 --> 00:00:27.433
+SOS ready in 12.5 s (â‰¤30 s target) â€” 112-char GSM-7 SMS + ERSS-112 JSON
+
+00:00:27.433 --> 00:00:33.933
+7.4 g phone drop while cruising â€” free-fall guard rejects alarm cleanly
+
+00:00:33.933 --> 00:00:39.933
+Zero mobile data simulated â€” Offline SMS Outbox arms automatically
+
+00:00:39.933 --> 00:00:46.433
+Crash queues 1-segment GSM-7 SMS locally for immediate retry on reconnect
+
+00:00:46.433 --> 00:00:53.967
+Crashes + harsh jolts cluster (45 m) into ranked P1/P2/P3 IRC fixes + CSV/GeoJSON
+
+00:00:53.967 --> 00:00:57.567
+Trained on 1,247 real smartphone IMU windows + MoRTH 2014 India CSV
+
+00:00:57.567 --> 00:01:03.967
+Live 34.4 KB Random Forest runs in-browser: Rough Road -> Phone Drop -> Crash
+
+00:01:03.967 --> 00:01:07.767
+Optional ESP32 + MPU-6050 + NEO-6M + 4G LTE node survives phone/battery loss
+
+00:01:07.767 --> 00:01:11.967
+Full wiring schematic, â‚¹2,840 4G BOM, .ino firmware & OpenSCAD enclosure
+
+00:01:11.967 --> 00:01:16.467
+12/12 core scenarios, 0 false alarms over 998.77 km virtual 50 Hz soak
+
+00:01:16.467 --> 00:01:22.033
+Transparent limits: destroyed phone, dead zones, red-light drop, SMS policy
+
+00:01:22.033 --> 00:01:31.033
+94.9% real-only holdout accuracy, 0/1,247 real false crash alarms, 12.5 s alert latency. Pilot budget: Rs 15,000-30,000.
