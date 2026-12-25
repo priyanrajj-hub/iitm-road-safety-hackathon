@@ -3,10 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#DC2626" />
-  <title>CrashBeacon — AI Crash Detection, Breaker Warning, Hardware &amp; Road Fix-List</title>
+  <meta name="theme-color" content="#090B0E" />
+  <meta name="description" content="CrashBeacon: Industry-grade smartphone ADAS & emergency rescue telemetry linking unmarked speed-breaker warnings, 50 Hz crash + ML detection, GSM-7 SMS fallback, ESP32 black-box hardware, and road-authority fix lists." />
+  <title>CrashBeacon — Automotive Safety Cockpit &amp; Emergency Telemetry</title>
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/vendor/leaflet.css" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -15,347 +17,346 @@
       <img src="/icon.svg" alt="CrashBeacon logo" />
       <div>
         <div class="brand-title">CrashBeacon</div>
-        <div class="brand-sub">IIT Madras Road Safety Hackathon 2027 · Emergency Care</div>
+        <div class="brand-sub">IIT Madras Road Safety 2027 &middot; Mobility Telemetry</div>
       </div>
     </div>
 
-    <nav class="nav-tabs" role="tablist" style="flex-wrap:wrap;">
-      <button class="tab-btn active" data-tab="driver" role="tab">Driver HUD</button>
-      <button class="tab-btn" data-tab="video" role="tab">Demo Video &amp; Flow</button>
-      <button class="tab-btn" data-tab="ml" role="tab">ML &amp; Real Data</button>
-      <button class="tab-btn" data-tab="hardware" role="tab">Hardware Node</button>
-      <button class="tab-btn" data-tab="authority" role="tab">Fix-List</button>
-      <button class="tab-btn" data-tab="benchmarks" role="tab">Benchmarks</button>
+    <nav class="nav-tabs" role="tablist" aria-label="Main sections">
+      <button class="tab-btn active" data-tab="driver" role="tab" aria-selected="true" id="nav-driver">Cockpit</button>
+      <button class="tab-btn" data-tab="video" role="tab" aria-selected="false" id="nav-video">Demo &amp; Flow</button>
+      <button class="tab-btn" data-tab="ml" role="tab" aria-selected="false" id="nav-ml">ML &amp; Real Data</button>
+      <button class="tab-btn" data-tab="hardware" role="tab" aria-selected="false" id="nav-hardware">Hardware</button>
+      <button class="tab-btn" data-tab="authority" role="tab" aria-selected="false" id="nav-authority">Fix-List</button>
+      <button class="tab-btn" data-tab="benchmarks" role="tab" aria-selected="false" id="nav-benchmarks">Benchmarks</button>
     </nav>
 
     <div class="header-badges">
-      <span class="pill ok" id="engineStatusPill"><span class="dot pulse"></span>FSM + RF READY</span>
-      <span class="pill warn" id="netStatusPill">4G + SMS READY</span>
+      <span class="pill ok" id="engineStatusPill"><span class="dot pulse"></span>FSM + RF ARMED</span>
+      <span class="pill warn" id="netStatusPill">4G + SMS</span>
     </div>
   </header>
 
   <main class="container">
-    <!-- TAB 1: DRIVER HUD & SIMULATOR -->
-    <section id="tab-driver" class="tab-panel active">
+    <!-- TAB 1: AUTOMOTIVE COCKPIT (3D DIGITAL TWIN + REAL LEAFLET MAP) -->
+    <section id="tab-driver" class="tab-panel active" role="tabpanel" aria-labelledby="nav-driver">
       <div class="control-strip">
         <div class="control-group">
           <label for="scenarioSelect">Scenario</label>
-          <select id="scenarioSelect"></select>
+          <select id="scenarioSelect" aria-label="Select driving scenario"></select>
         </div>
-
-        <button class="btn btn-primary" id="playBtn">&#9654; Run Scenario</button>
-        <button class="btn" id="resetBtn">&#8634; Reset</button>
-
+        <button class="btn btn-primary" id="playBtn" aria-label="Run or pause scenario">&#9654; Run</button>
+        <button class="btn" id="resetBtn" aria-label="Reset scenario">&#8634; Reset</button>
         <div class="control-group">
           <label for="speedSelect">Rate</label>
-          <select id="speedSelect">
-            <option value="1">1&times; Real-time</option>
-            <option value="2">2&times; Fast</option>
+          <select id="speedSelect" aria-label="Playback speed">
+            <option value="1">1&times;</option>
+            <option value="2">2&times;</option>
           </select>
         </div>
-
         <div class="control-group">
           <label for="profileSelect">Vehicle</label>
-          <select id="profileSelect">
-            <option value="car">Car / SUV (4.2 g)</option>
-            <option value="two_wheeler">Two-Wheeler (3.6 g)</option>
-            <option value="heavy_vehicle">Bus / Truck (3.2 g)</option>
+          <select id="profileSelect" aria-label="Vehicle tuning profile">
+            <option value="car">Car (4.2 g)</option>
+            <option value="two_wheeler">2W (3.6 g)</option>
+            <option value="heavy_vehicle">Bus (3.2 g)</option>
           </select>
         </div>
-
         <div class="control-group">
           <label for="langSelect">Voice</label>
-          <select id="langSelect">
-            <option value="en">English</option>
-            <option value="hi">Hindi (हिन्दी)</option>
-            <option value="ta">Tamil (தமிழ்)</option>
+          <select id="langSelect" aria-label="Voice alert language">
+            <option value="en">EN</option>
+            <option value="hi">HI</option>
+            <option value="ta">TA</option>
           </select>
         </div>
-
-        <button class="btn btn-amber" id="netToggleBtn" title="Simulate weak/zero mobile data">Data: ON</button>
+        <button class="btn btn-teal" id="netToggleBtn" title="Toggle mobile data to test offline SMS queue">Data: ON</button>
         <button class="btn" id="voiceToggleBtn">Voice: ON</button>
-        <button class="btn btn-teal" id="liveSensorsBtn">Use Phone Sensors</button>
+        <button class="btn btn-amber" id="liveSensorsBtn">Phone Sensors</button>
       </div>
 
-      <div class="driver-grid">
-        <!-- Mobile Phone HUD -->
-        <div class="phone-frame" id="phoneFrame">
-          <div class="phone-notch"></div>
-
-          <div class="hud-status-row">
-            <span class="hud-state-badge" id="hudStateBadge">MONITORING</span>
+      <!-- Above-the-Fold 3-Column Cockpit -->
+      <div class="cockpit-grid">
+        <!-- Instrument Cluster -->
+        <div class="cluster-panel">
+          <div class="cluster-top">
+            <span class="state-badge" id="hudStateBadge">MONITORING</span>
             <span class="card-note" id="hudClock">t = 0.0 s</span>
           </div>
 
-          <div class="hud-speed-box">
+          <div class="speed-readout">
             <div class="speed-val" id="hudSpeed">0</div>
-            <div class="speed-unit">km/h · GPS speed</div>
+            <div class="speed-unit">km/h &middot; GPS velocity</div>
             <div class="mini-metrics">
-              <div class="mini-metric">
-                <div class="lbl">Linear G</div>
-                <div class="val" id="hudLinG">0.00</div>
-              </div>
-              <div class="mini-metric">
-                <div class="lbl">Peak G</div>
-                <div class="val" id="hudPeakG">0.00</div>
-              </div>
-              <div class="mini-metric">
-                <div class="lbl">Tilt</div>
-                <div class="val" id="hudTilt">0&deg;</div>
-              </div>
+              <div class="mini-metric"><div class="lbl">Linear G</div><div class="val" id="hudLinG">0.00</div></div>
+              <div class="mini-metric"><div class="lbl">Peak G</div><div class="val" id="hudPeakG">0.00</div></div>
+              <div class="mini-metric"><div class="lbl">Roll Tilt</div><div class="val" id="hudTilt">0&deg;</div></div>
             </div>
           </div>
 
-          <div class="warning-banner safe" id="warningBanner">
+          <div class="warning-banner" id="warningBanner">
             <div class="warn-title" id="warnTitle">Road Ahead Clear</div>
-            <div class="warn-main" id="warnMain">Monitoring mapped &amp; reported speed breakers along corridor.</div>
-            <div class="warn-meta" id="warnMeta">Threshold: speed-adaptive stopping distance + heading cone</div>
+            <div class="warn-main" id="warnMain">Monitoring mapped &amp; reported breakers ahead.</div>
+            <div class="warn-meta" id="warnMeta">Speed-adaptive stopping distance + &plusmn;40&deg; cone</div>
           </div>
 
-          <!-- Live Trained ML Ensemble Readout -->
-          <div class="ml-bar-wrap" id="liveMlBox">
+          <div class="ml-bar-wrap" aria-label="Live Random Forest probabilities">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span style="font-size:0.7rem; font-weight:700; color:var(--blue); letter-spacing:0.04em;">LIVE TRAINED RF CLASSIFIER (18 TREES)</span>
+              <span style="font-size:0.62rem; font-weight:700; color:var(--cyan); letter-spacing:0.06em;">RF ENSEMBLE (18 TREES)</span>
               <span class="card-note" id="liveMlVerdict">STANDBY</span>
             </div>
-            <div class="ml-row"><span>NORMAL_ROAD</span><div class="ml-track"><div class="ml-fill" id="mlFill0" style="width:0%; background:#14b8a6;"></div></div><span id="mlPct0">0%</span></div>
-            <div class="ml-row"><span>ROUGH/HARSH</span><div class="ml-track"><div class="ml-fill" id="mlFill1" style="width:0%; background:#f59e0b;"></div></div><span id="mlPct1">0%</span></div>
-            <div class="ml-row"><span>PHONE_DROP</span><div class="ml-track"><div class="ml-fill" id="mlFill2" style="width:0%; background:#a78bfa;"></div></div><span id="mlPct2">0%</span></div>
-            <div class="ml-row"><span>SEVERE_CRASH</span><div class="ml-track"><div class="ml-fill" id="mlFill3" style="width:0%; background:#ef4444;"></div></div><span id="mlPct3">0%</span></div>
+            <div class="ml-row"><span>NORMAL</span><div class="ml-track"><div class="ml-fill" id="mlFill0" style="width:0%; background:#00d084;"></div></div><span id="mlPct0">0%</span></div>
+            <div class="ml-row"><span>ROUGH/HARSH</span><div class="ml-track"><div class="ml-fill" id="mlFill1" style="width:0%; background:#ff9f0a;"></div></div><span id="mlPct1">0%</span></div>
+            <div class="ml-row"><span>PHONE DROP</span><div class="ml-track"><div class="ml-fill" id="mlFill2" style="width:0%; background:#bf5af2;"></div></div><span id="mlPct2">0%</span></div>
+            <div class="ml-row"><span>CRASH</span><div class="ml-track"><div class="ml-fill" id="mlFill3" style="width:0%; background:#ff3b30;"></div></div><span id="mlPct3">0%</span></div>
           </div>
 
-          <div class="scenario-desc" id="scenarioDesc">
-            Select a scenario and click <strong>Run Scenario</strong> to replay 50 Hz IMU + GPS physics data through both the Physics FSM and trained Random Forest model.
-          </div>
-
-          <div class="quick-report-box">
-            <div style="display:flex; gap:8px;">
-              <button class="btn btn-amber" style="flex:1;" id="reportBreakerBtn">+ Report Harsh Breaker</button>
-              <button class="btn" id="jumpToSosBtn" title="Test manual panic trigger">Test SOS</button>
+          <div class="cluster-actions">
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-amber" style="flex:1;" id="reportBreakerBtn">+ Report Breaker</button>
+              <button class="btn" id="jumpToSosBtn">Manual SOS</button>
             </div>
-            <div class="card-note" style="text-align:center;" id="hudCoords">12.88665, 80.09885 · Heading 208&deg;</div>
+            <div class="cluster-coords" id="hudCoords">12.88665, 80.09885 &middot; HDG 208&deg;</div>
           </div>
 
-          <!-- Fullscreen Emergency Overlay -->
-          <div class="sos-overlay" id="sosOverlay">
-            <div class="sos-header">
+          <!-- Emergency SOS Overlay -->
+          <div class="sos-overlay" id="sosOverlay" role="alertdialog" aria-label="Emergency SOS countdown">
+            <div>
               <div class="sos-kicker" id="sosKicker">CRASH DETECTED — VERIFY</div>
               <div class="sos-timer" id="sosTimer">10.0s</div>
               <div class="sos-sub" id="sosSub">Auto-sending location + hazard flags if no response</div>
             </div>
-
             <div>
-              <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.06em; color:#fecaca; margin-bottom:6px; font-weight:700;">
-                One-Tap Rescue Flags (Updates Payload Live)
-              </div>
+              <div style="font-size:0.65rem; text-transform:uppercase; letter-spacing:0.08em; color:#ffcdc9; margin-bottom:6px; font-weight:700; text-align:center;">One-Tap Rescue Flags</div>
               <div class="flag-grid">
-                <button class="flag-btn" data-flag="FIRE" id="flagFire">&#128293; FIRE / SMOKE</button>
-                <button class="flag-btn" data-flag="TRAPPED" id="flagTrapped">&#9888; TRAPPED INSIDE</button>
-                <button class="flag-btn" data-flag="MEDICAL" id="flagMedical">&#43; SEVERE BLEEDING</button>
+                <button class="flag-btn" data-flag="FIRE" id="flagFire">FIRE / SMOKE</button>
+                <button class="flag-btn" data-flag="TRAPPED" id="flagTrapped">TRAPPED INSIDE</button>
+                <button class="flag-btn" data-flag="MEDICAL" id="flagMedical">SEVERE BLEEDING</button>
                 <button class="flag-btn" data-flag="MULTIPLE_VICTIMS" id="flagMulti">2+ OCCUPANTS</button>
               </div>
             </div>
-
-            <div style="display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; flex-direction:column; gap:7px;">
               <button class="cancel-btn" id="cancelSosBtn">I AM OK — CANCEL SOS</button>
-              <button class="btn" id="sendNowBtn" style="background:rgba(0,0,0,0.35); border-color:rgba(255,255,255,0.28); display:none;">Resume Monitoring</button>
+              <button class="btn" id="sendNowBtn" style="display:none;">Resume Monitoring</button>
             </div>
           </div>
         </div>
 
-        <!-- Right Evaluator Telemetry Deck -->
-        <div class="deck-col">
-          <div class="top-deck-row">
-            <div class="card">
-              <div class="card-head">
-                <span class="card-title">Corridor Map &amp; Warning Cone</span>
-                <span class="card-note">Illustrative NH-45-style sample</span>
-              </div>
-              <svg id="corridorMap" viewBox="0 0 560 295" aria-label="Illustrative road corridor map"></svg>
-              <div class="map-legend">
-                <span class="legend-item"><span class="legend-dot" style="background:#ef4444;"></span>Unmarked / Critical Breaker</span>
-                <span class="legend-item"><span class="legend-dot" style="background:#f59e0b;"></span>Unmarked Harsh</span>
-                <span class="legend-item"><span class="legend-dot" style="background:#14b8a6;"></span>Marked Breaker</span>
-                <span class="legend-item"><span class="legend-dot" style="background:#38bdf8;"></span>Vehicle + Warning Cone</span>
-              </div>
+        <!-- Live Interactive 3D Hologram Digital Twin -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h1 class="card-title" style="font-size:0.84rem;">3D Hologram Vehicle Twin (Live WebGL)</h1>
+              <div class="card-note">Drag to orbit &middot; synced to 50 Hz IMU roll, heave &amp; impact shockwaves</div>
             </div>
-
-            <div class="card">
-              <div class="card-head">
-                <span class="card-title">50 Hz IMU Sensor-Fusion Waveform</span>
-                <span class="card-note" id="waveThresholdNote">Trigger: 4.2 g / 58&deg; rollover</span>
-              </div>
-              <canvas id="imuCanvas" width="520" height="295"></canvas>
-              <div class="map-legend">
-                <span class="legend-item"><span class="legend-dot" style="background:#38bdf8;"></span>Linear |a| (g)</span>
-                <span class="legend-item"><span class="legend-dot" style="background:#f59e0b;"></span>Vertical |a<sub>z</sub>| (g)</span>
-                <span class="legend-item"><span class="legend-dot" style="background:#ef4444;"></span>Crash Threshold</span>
-                <span class="legend-item"><span class="legend-dot" style="background:#a78bfa;"></span>Gyro (deg/s &divide; 50)</span>
-              </div>
+            <div class="holo-controls">
+              <button class="btn btn-xs active" data-cam="chase" id="camChase">Chase</button>
+              <button class="btn btn-xs" data-cam="side" id="camSide">Side</button>
+              <button class="btn btn-xs" data-cam="top" id="camTop">Top</button>
+              <button class="btn btn-xs" id="camWire">Wire</button>
             </div>
           </div>
+          <div class="holo-wrap">
+            <canvas id="holoCanvas" aria-label="Interactive 3D holographic vehicle digital twin"></canvas>
+            <div class="holo-hud-overlay">
+              <span class="holo-chip" id="holoChipState">CHASSIS NOMINAL</span>
+              <span class="holo-chip" id="holoChipRoll">ROLL 0&deg;</span>
+              <span class="holo-chip" id="holoChipG">0.00 g</span>
+            </div>
+          </div>
+          <div class="scenario-bar" id="scenarioDesc">
+            <strong>READY</strong> &mdash; Click <strong>Run</strong> to replay 50 Hz physics through the 3D vehicle twin, live map, and Random Forest model.
+          </div>
+        </div>
 
-          <div class="bottom-deck-row">
-            <div class="card">
-              <div class="card-head">
-                <span class="card-title">ERSS-112 Payload &amp; 1-Segment GSM-7 SMS Fallback</span>
-                <span class="card-note" id="smsCharBadge">Waiting for SOS</span>
-              </div>
+        <!-- Real Geospatial Leaflet Map (Chennai GST Road NH-45) -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Live Geospatial Corridor (NH-45 / GST Road)</div>
+              <div class="card-note">Real OpenStreetMap Dark &amp; Satellite tiles &middot; sample markers</div>
+            </div>
+            <div class="holo-controls">
+              <button class="btn btn-xs active" id="mapLayerBtn">Satellite</button>
+              <button class="btn btn-xs" id="mapCenterBtn">Recenter</button>
+            </div>
+          </div>
+          <div class="map-wrap">
+            <div id="realMap" aria-label="Interactive corridor map"></div>
+          </div>
+          <div class="map-legend">
+            <span class="legend-item"><span class="legend-dot" style="background:#ff3b30;"></span>Unmarked Critical</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#ff9f0a;"></span>Unmarked Harsh</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#00d084;"></span>Marked</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#00d4ff;"></span>Vehicle &amp; Adaptive Cone</span>
+          </div>
+        </div>
+      </div>
 
-              <div class="sms-box" id="smsPreview">No active SOS. Run a crash scenario to generate the compact GSM-7 SMS (&le;160 chars) and ERSS-112 JSON payload.</div>
-              <div class="rescue-tags" id="rescueTags"></div>
-              <pre class="payload-pre" id="payloadPreview">{
+      <!-- Secondary Telemetry Deck -->
+      <div class="deck-3">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">50 Hz IMU Sensor-Fusion Waveform</span>
+            <span class="card-note" id="waveThresholdNote">Thr: 4.2 g / 58&deg; roll</span>
+          </div>
+          <canvas id="imuCanvas" width="520" height="225" aria-label="50 Hz IMU acceleration and gyroscope waveform"></canvas>
+          <div class="map-legend">
+            <span class="legend-item"><span class="legend-dot" style="background:#00d4ff;"></span>Linear |a|</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#ff9f0a;"></span>Vertical |a<sub>z</sub>|</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#ff3b30;"></span>Threshold</span>
+            <span class="legend-item"><span class="legend-dot" style="background:#bf5af2;"></span>Gyro/50</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">ERSS-112 Payload &amp; 1-Segment GSM-7 SMS</span>
+            <span class="card-note" id="smsCharBadge">Standby</span>
+          </div>
+          <div class="sms-box" id="smsPreview">Run a crash scenario to emit the &le;160-char GSM-7 SMS fallback and draft ERSS-112 JSON packet.</div>
+          <div class="rescue-tags" id="rescueTags"></div>
+          <pre class="payload-pre" id="payloadPreview">{
   "schema": "crashbeacon.erss112.draft.v1",
   "integrationStatus": "PILOT_SIMULATED — requires official ERSS-112 onboarding",
   "status": "standby"
 }</pre>
-
-              <div class="outbox-bar">
-                <span id="outboxStatus">Offline Outbox: <strong>0 queued</strong></span>
-                <div style="display:flex; gap:8px;">
-                  <a id="smsUriLink" class="btn" style="display:none;">Open SMS App</a>
-                  <button class="btn btn-teal" id="flushOutboxBtn" disabled>Flush via SMS</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="card-head">
-                <span class="card-title">Live Decision &amp; Telemetry Log</span>
-                <span class="card-note">FSM + RF ensemble</span>
-              </div>
-              <div class="event-log" id="eventLog"></div>
+          <div class="outbox-bar">
+            <span id="outboxStatus">Offline Outbox: <strong>0 queued</strong></span>
+            <div style="display:flex; gap:6px;">
+              <a id="smsUriLink" class="btn btn-xs" style="display:none;">Open SMS</a>
+              <button class="btn btn-teal btn-xs" id="flushOutboxBtn" disabled>Flush SMS</button>
             </div>
           </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Event &amp; Fusion Log</span>
+            <span class="card-note">FSM + RF live</span>
+          </div>
+          <div class="event-log" id="eventLog"></div>
         </div>
       </div>
 
       <div class="disclaimer-banner">
-        <strong>Honesty note:</strong> Simulator scenarios are deterministic 50 Hz physics-modeled traces (not physical crash tests). The live ML classifier combines 1,247 real smartphone driving windows with physics-augmented crash/drop windows — see the <strong>ML &amp; Real Data</strong> tab for exact real-only vs hybrid metrics. Direct 112 dispatch requires official ERSS-112 approval.
+        <strong>Transparency note:</strong> Scenario traces are deterministic 50 Hz physics models (not live highway crashes). Map tiles depict real Chennai GST Road streets; speed-breaker pins &amp; initial Fix-List events are synthetic demo samples. Live 112 routing requires official ERSS-112 onboarding.
       </div>
     </section>
 
-    <!-- TAB 2: DEMO VIDEO (WITH SUBTITLES) & HOW IT WORKS -->
-    <section id="tab-video" class="tab-panel">
-      <div class="card" style="margin-bottom:16px;">
+    <!-- TAB 2: DEMO VIDEO (SUBTITLED) & PHOTOREALISTIC CONCEPT HERO -->
+    <section id="tab-video" class="tab-panel" role="tabpanel" aria-labelledby="nav-video">
+      <div class="hero-split">
+        <div class="photo-hero">
+          <img src="/assets/hero_hologram_suv.jpg" alt="3D holographic SUV sensor mesh concept visualization" />
+          <div class="photo-scrim">
+            <div class="photo-kicker">3D Sensor-Fusion Concept</div>
+            <h2>One Vehicle Twin, Two Lifesaving Moments</h2>
+            <p>Links pre-crash speed-breaker warnings (amber radar cone) with 50 Hz impact/rollover detection (red gyroscope halo) inside one smartphone app — zero mandatory hardware.</p>
+          </div>
+        </div>
+        <div class="photo-hero">
+          <img src="/assets/hero_highway_hud.jpg" alt="Night-time Indian highway unmarked speed breaker with AR warning arc" />
+          <div class="photo-scrim">
+            <div class="photo-kicker">Indian Highway Reality &middot; AR Concept</div>
+            <h2>Unmarked Speed Breakers at Night</h2>
+            <p>Spoken EN / HI / TA alerts sized to physical stopping distance fire before harsh humps turn high-speed braking into rollovers or divider strikes.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;">
         <div class="card-head">
           <div>
-            <div class="card-title">CrashBeacon Product Demo Video (With Toggleable CC Subtitles)</div>
-            <div class="card-note">1280&times;720 H.264/AAC &middot; &le; 2:00 max (Card 03 compliant) &middot; WebVTT + burned-in captions</div>
+            <div class="card-title">Product Demo Video (1:31 &middot; Toggleable WebVTT CC Subtitles)</div>
+            <div class="card-note">1280&times;720 H.264/AAC &middot; Card 03 (&le;2:00) compliant &middot; Burned-in + selectable captions</div>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <div style="display:flex; gap:7px; flex-wrap:wrap;">
             <a href="/media/crashbeacon_demo.mp4" download class="btn btn-teal">Download MP4</a>
-            <a href="/media/crashbeacon_demo.vtt" download class="btn">Subtitles (.vtt)</a>
-            <a href="/media/crashbeacon_demo.srt" download class="btn">Subtitles (.srt)</a>
+            <a href="/media/crashbeacon_demo.vtt" download class="btn">WebVTT (.vtt)</a>
+            <a href="/media/crashbeacon_demo.srt" download class="btn">SRT (.srt)</a>
           </div>
         </div>
-
         <div class="video-shell">
-          <video id="demoVideo" controls preload="metadata" crossorigin="anonymous" poster="/assets/chart_india_stats.png">
+          <video id="demoVideo" controls preload="metadata" crossorigin="anonymous" poster="/assets/hero_highway_hud.jpg">
             <source src="/media/crashbeacon_demo.mp4" type="video/mp4" />
             <track kind="subtitles" srclang="en" label="English (CC)" src="/media/crashbeacon_demo.vtt" default />
-            Your browser does not support HTML5 video.
           </video>
         </div>
-
         <div class="chapter-row" id="videoChapters">
-          <button class="btn" data-seek="0">0:00 Problem &amp; Data</button>
+          <button class="btn" data-seek="0">0:00 Problem</button>
           <button class="btn" data-seek="10">0:10 Breaker + RF &rarr; SOS</button>
-          <button class="btn" data-seek="27">0:27 False-Alarm &amp; Offline SMS</button>
-          <button class="btn" data-seek="46">0:46 Authority Fix-List</button>
+          <button class="btn" data-seek="27">0:27 False-Alarm &amp; Offline</button>
+          <button class="btn" data-seek="46">0:46 Fix-List</button>
           <button class="btn" data-seek="54">0:54 ML &amp; Real Data</button>
-          <button class="btn" data-seek="64">1:04 ESP32 Hardware Node</button>
-          <button class="btn" data-seek="72">1:12 Benchmarks &amp; Limits</button>
-          <button class="btn" data-seek="82">1:22 Summary &amp; Pilot</button>
+          <button class="btn" data-seek="64">1:04 ESP32 Node</button>
+          <button class="btn" data-seek="72">1:12 Benchmarks</button>
+          <button class="btn" data-seek="82">1:22 Pilot Plan</button>
         </div>
       </div>
 
       <div class="card">
         <div class="card-head">
-          <span class="card-title">How CrashBeacon Works — End-to-End Pipeline</span>
-          <span class="card-note">Single phone + optional ESP32 backup node</span>
+          <span class="card-title">End-to-End Architecture Flow</span>
+          <span class="card-note">Zero-dependency ES modules shared by Web &amp; Node</span>
         </div>
         <div class="pipeline-grid">
-          <div class="pipe-step amber">
-            <h4>1. Sense (50 Hz)</h4>
-            Reads smartphone accelerometer, gyroscope &amp; GPS (or optional ESP32 MPU-6050 + NEO-6M). Raw samples stay in RAM only.
-          </div>
-          <div class="pipe-step">
-            <h4>2. Warn Early</h4>
-            Speed-adaptive stopping distance + &plusmn;40&deg; heading cone speaks EN/HI/TA alert ahead of unmarked/harsh speed breakers.
-          </div>
-          <div class="pipe-step red">
-            <h4>3. Dual Verify (2.5 s)</h4>
-            Physics FSM + trained 18-tree Random Forest reject potholes, hard brakes &amp; phone drops while catching high-G crashes &amp; rollovers.
-          </div>
-          <div class="pipe-step red">
-            <h4>4. Flag &amp; Dispatch</h4>
-            10 s &ldquo;I AM OK&rdquo; countdown + one-tap FIRE / TRAPPED tags. Sends &le;160-char GSM-7 SMS + ERSS-112 JSON (queued offline if no data).
-          </div>
-          <div class="pipe-step teal">
-            <h4>5. Fix the Road</h4>
-            Crashes, harsh jolts (1.6&ndash;4.0 g) &amp; reports cluster within 45 m into a ranked P1/P2/P3 authority fix-list (CSV / GeoJSON).
-          </div>
+          <div class="pipe-step amber"><h3>1. Sense (50 Hz)</h3>Phone IMU + GPS (or optional ESP32 MPU-6050 + NEO-6M). Raw traces stay in RAM only.</div>
+          <div class="pipe-step"><h3>2. Warn Early</h3>Adaptive stopping distance + &plusmn;40&deg; heading cone speaks EN/HI/TA alerts ahead of humps.</div>
+          <div class="pipe-step red"><h3>3. Dual Verify</h3>Physics FSM + trained 18-tree RF reject potholes, hard brakes &amp; drops; catch impact &amp; roll.</div>
+          <div class="pipe-step red"><h3>4. Flag &amp; SOS</h3>10 s &ldquo;I AM OK&rdquo; timer + FIRE/TRAPPED flags. Emits &le;160-char GSM-7 SMS + offline retry queue.</div>
+          <div class="pipe-step green"><h3>5. Fix the Road</h3>Crashes &amp; 1.6&ndash;4.0 g jolts cluster (45 m) into ranked P1/P2/P3 IRC repair tickets (CSV/GeoJSON).</div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 3: TRAINED ML MODEL & REAL DATASETS -->
-    <section id="tab-ml" class="tab-panel">
+    <!-- TAB 3: ML MODEL & REAL DATA -->
+    <section id="tab-ml" class="tab-panel" role="tabpanel" aria-labelledby="nav-ml">
       <div class="kpi-row" id="mlKpis"></div>
 
-      <div class="card" style="margin-bottom:16px;">
+      <div class="card" style="margin-bottom:14px;">
         <div class="card-head">
           <div>
-            <div class="card-title">Training Evaluation: Confusion Matrix, Feature Importance &amp; MoRTH 2014 India CSV</div>
-            <div class="card-note">Real scikit-learn RandomForestClassifier exported to 34.4 KB pure JSON running live in this browser</div>
+            <div class="card-title">Trained Random Forest Evaluation &amp; Historical MoRTH 2014 India CSV</div>
+            <div class="card-note">scikit-learn 1.9.1 RandomForestClassifier exported to 34.4 KB pure JSON running locally in-browser</div>
           </div>
           <span class="pill ok">ZERO-BACKEND INFERENCE</span>
         </div>
-        <img src="/assets/chart_ml_training.png" alt="ML Training Charts" class="media-img" />
+        <img src="/assets/chart_ml_training.png" alt="ML Training Confusion Matrix, Feature Importance, and MoRTH 2014 India Chart" class="media-img" />
       </div>
 
-      <div class="top-deck-row" style="margin-bottom:16px;">
+      <div class="top-deck-row" style="margin-bottom:14px;">
         <div class="card">
           <div class="card-head">
-            <span class="card-title">Interactive Live ML Classifier Tester</span>
-            <span class="card-note">Runs real src/engine/mlModel.json</span>
+            <span class="card-title">Interactive Random Forest Classifier Sandbox</span>
+            <span class="card-note">Live /engine/mlModel.json</span>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
             <button class="btn" id="presetNormal">Smooth Cruise</button>
-            <button class="btn btn-amber" id="presetRough">Pothole / Harsh Road</button>
+            <button class="btn btn-amber" id="presetRough">Pothole / Harsh</button>
             <button class="btn" id="presetDrop">Phone Drop</button>
-            <button class="btn btn-primary" id="presetCrash">Severe Crash + Roll</button>
+            <button class="btn btn-primary" id="presetCrash">Crash + Roll</button>
           </div>
           <div class="slider-grid" id="mlSliders"></div>
-          <div id="mlTesterOutput" style="margin-top:12px; padding:10px 12px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border); font-family:var(--mono); font-size:0.8rem;"></div>
+          <div id="mlTesterOutput" style="margin-top:12px; padding:10px 12px; border-radius:8px; background:var(--surface-2); border:1px solid var(--border); font-family:var(--mono); font-size:0.78rem;"></div>
         </div>
 
         <div class="card">
           <div class="card-head">
-            <span class="card-title">Downloaded Real-World Open Datasets</span>
-            <span class="card-note">Zero gated scraping</span>
+            <span class="card-title">Real-World Open Datasets Ingested</span>
+            <span class="card-note">Verified public CSVs</span>
           </div>
-          <div id="datasetCards" style="display:flex; flex-direction:column; gap:10px; font-size:0.8rem;"></div>
+          <div id="datasetCards" style="display:flex; flex-direction:column; gap:8px; font-size:0.78rem;"></div>
         </div>
       </div>
 
       <div class="card">
         <div class="card-head">
-          <span class="card-title">Real MoRTH 2014 State-Wise Fatalities (Road Defects &amp; Poor Lighting)</span>
-          <span class="card-note">Source: devang-m/RoadAccidentsInIndia (36 states/UTs)</span>
+          <span class="card-title">MoRTH 2014 State-Wise Fatalities (Road Defects &amp; Poor Lighting)</span>
+          <span class="card-note">devang-m/RoadAccidentsInIndia</span>
         </div>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr>
-                <th>State</th>
-                <th>Road-Defect Accidents</th>
-                <th>Road-Defect Killed</th>
-                <th>Poor-Light Accidents</th>
-                <th>Poor-Light Killed</th>
-              </tr>
-            </thead>
+            <thead><tr><th>State</th><th>Road-Defect Accidents</th><th>Road-Defect Killed</th><th>Poor-Light Accidents</th><th>Poor-Light Killed</th></tr></thead>
             <tbody id="indiaStatesBody"></tbody>
           </table>
         </div>
@@ -363,176 +364,126 @@
     </section>
 
     <!-- TAB 4: ESP32 HARDWARE NODE -->
-    <section id="tab-hardware" class="tab-panel">
-      <div class="kpi-row">
-        <div class="kpi-card"><div class="kpi-label">Smartphone Only</div><div class="kpi-value" style="color:var(--teal);">&#8377;0</div><div class="kpi-sub">Primary zero-hardware mode</div></div>
-        <div class="kpi-card"><div class="kpi-label">2G Bench Node</div><div class="kpi-value" style="color:var(--amber);">~&#8377;1,980</div><div class="kpi-sub">ESP32 + MPU6050 + NEO-6M + SIM800L</div></div>
-        <div class="kpi-card"><div class="kpi-label">4G LTE Field Node</div><div class="kpi-value" style="color:var(--blue);">~&#8377;2,840</div><div class="kpi-sub">Recommended A7670C / SIM7670C</div></div>
-        <div class="kpi-card"><div class="kpi-label">Battery Backup</div><div class="kpi-value" style="color:var(--red);">18650</div><div class="kpi-sub">Survives 12V vehicle power cutoff</div></div>
-      </div>
-
-      <div class="card" style="margin-bottom:16px;">
-        <div class="card-head">
-          <div>
-            <div class="card-title">Optional CrashBeacon Black-Box Node — Pin-by-Pin Wiring Schematic</div>
-            <div class="card-note">Solves destroyed-handset &amp; battery-cutoff failure mode; shares exact &le;160-char GSM-7 SMS format</div>
+    <section id="tab-hardware" class="tab-panel" role="tabpanel" aria-labelledby="nav-hardware">
+      <div class="hw-hero-wrap">
+        <img src="/assets/hero_esp32_blackbox.jpg" alt="Industrial 3D concept render of CrashBeacon ESP32 crash telemetry black-box enclosure" />
+        <div class="hw-caption">
+          <div class="hw-callout-badge">
+            <div class="photo-kicker">Industrial Concept Render &middot; Optional Companion Node</div>
+            <h2>CrashBeacon Black-Box (ESP32 + MPU-6050 + 4G LTE + 18650 UPS)</h2>
+            <p>Solves smartphone damage and 12V battery cutoff for fleets, buses &amp; rural taxis. Design files only &mdash; not yet bench-flashed.</p>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <div style="display:flex; gap:7px; flex-wrap:wrap;">
             <a href="/downloads/crashbeacon_node.ino" download class="btn btn-teal">Firmware (.ino)</a>
             <a href="/downloads/crashbeacon_box.scad" download class="btn">Enclosure (.scad)</a>
-            <a href="/downloads/BOM.md" download class="btn">Full BOM (.md)</a>
+            <a href="/downloads/BOM.md" download class="btn">BOM (.md)</a>
           </div>
         </div>
-        <img src="/assets/wiring_diagram.png" alt="ESP32 CrashBeacon Black-Box Wiring Diagram" class="media-img" />
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi-card"><div class="kpi-label">Smartphone Primary</div><div class="kpi-value" style="color:var(--green);">&#8377;0</div><div class="kpi-sub">Zero extra hardware required</div></div>
+        <div class="kpi-card"><div class="kpi-label">2G Bench Node</div><div class="kpi-value" style="color:var(--amber);">~&#8377;1,980</div><div class="kpi-sub">SIM800L lab prototype</div></div>
+        <div class="kpi-card"><div class="kpi-label">4G LTE Field Node</div><div class="kpi-value" style="color:var(--cyan);">~&#8377;2,840</div><div class="kpi-sub">A7670C / SIM7670C Cat-1</div></div>
+        <div class="kpi-card"><div class="kpi-label">UPS Backup</div><div class="kpi-value" style="color:var(--red);">18650</div><div class="kpi-sub">Survives 12V power cutoff</div></div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-head">
+          <span class="card-title">Pin-by-Pin Wiring Schematic</span>
+          <span class="card-note">Shares exact &le;160-char GSM-7 SMS payload</span>
+        </div>
+        <img src="/assets/wiring_diagram.png" alt="ESP32 CrashBeacon Black-Box pin-by-pin wiring diagram" class="media-img" />
       </div>
 
       <div class="card">
         <div class="card-head">
-          <span class="card-title">Itemized Bill of Materials (Indicative INR Retail Estimates)</span>
-          <span class="card-note">Design artifact — not physically bench-built yet</span>
+          <span class="card-title">Itemized Bill of Materials (Indicative INR Retail)</span>
+          <span class="card-note">Inline 2A fuse + TVS diode mandatory on 12V feeds</span>
         </div>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr><th>Part</th><th>Role</th><th>Pins / Interface</th><th>Est. INR</th></tr>
-            </thead>
+            <thead><tr><th>Part</th><th>Role</th><th>Pins / Interface</th><th>Est. INR</th></tr></thead>
             <tbody>
-              <tr><td><strong>ESP32-WROOM-32 DevKit v1</strong></td><td>50 Hz fusion FSM, BLE link to phone</td><td>MCU (240 MHz)</td><td>&#8377;380</td></tr>
+              <tr><td><strong>ESP32-WROOM-32 DevKit v1</strong></td><td>50 Hz fusion FSM, BLE link</td><td>MCU (240 MHz)</td><td>&#8377;380</td></tr>
               <tr><td><strong>MPU-6050 6-Axis IMU</strong></td><td>&plusmn;16 g accel + &plusmn;2000&deg;/s gyro</td><td>I&sup2;C GPIO21 / GPIO22</td><td>&#8377;120</td></tr>
-              <tr><td><strong>u-blox NEO-6M GPS + Patch Antenna</strong></td><td>Standalone lat/lon, speed &amp; heading</td><td>UART2 GPIO16 / GPIO17</td><td>&#8377;350</td></tr>
-              <tr><td><strong>A7670C / SIM7670C 4G LTE Cat-1</strong></td><td>Independent SMS dispatch (or SIM800L &#8377;290 2G)</td><td>UART1 GPIO26 / GPIO27</td><td>&#8377;1,150</td></tr>
-              <tr><td><strong>MQ-2 Smoke + NTC Thermistor</strong></td><td>Optional cabin smoke / rapid-heat cue</td><td>ADC GPIO34 / GPIO4</td><td>&#8377;155</td></tr>
-              <tr><td><strong>18650 2600 mAh + TP4056 + LM2596</strong></td><td>UPS power surviving 12V battery disconnect</td><td>12V &rarr; 5V / 4.0V rail</td><td>&#8377;350</td></tr>
-              <tr><td><strong>3&times; Tactile Buttons + Buzzer + LED</strong></td><td>Physical CANCEL / FIRE / TRAPPED + alarm</td><td>GPIO13/14/25, 32/33</td><td>&#8377;100</td></tr>
-              <tr><td><strong>3D-Printed PETG Enclosure + 2A Fuse</strong></td><td>Shock-mounted heat-resistant dash housing</td><td>Inline 2A fuse + TVS</td><td>&#8377;235</td></tr>
+              <tr><td><strong>u-blox NEO-6M GPS + Patch</strong></td><td>Standalone lat/lon, speed, heading</td><td>UART2 GPIO16 / GPIO17</td><td>&#8377;350</td></tr>
+              <tr><td><strong>A7670C / SIM7670C 4G LTE</strong></td><td>Independent SMS (or SIM800L &#8377;290)</td><td>UART1 GPIO26 / GPIO27</td><td>&#8377;1,150</td></tr>
+              <tr><td><strong>MQ-2 Smoke + NTC Sensor</strong></td><td>Cabin smoke / heat cue for FIRE flag</td><td>ADC GPIO34 / GPIO4</td><td>&#8377;155</td></tr>
+              <tr><td><strong>18650 + TP4056 + LM2596</strong></td><td>UPS battery backup on power loss</td><td>12V &rarr; 5V / 4.0V rail</td><td>&#8377;350</td></tr>
+              <tr><td><strong>3&times; Buttons + Buzzer + LED</strong></td><td>Physical CANCEL / FIRE / TRAPPED</td><td>GPIO13/14/25, 32/33</td><td>&#8377;100</td></tr>
+              <tr><td><strong>PETG Enclosure + 2A Fuse</strong></td><td>Heat-resistant dash housing</td><td>Inline 2A fuse + TVS</td><td>&#8377;235</td></tr>
             </tbody>
           </table>
-        </div>
-        <div class="disclaimer-banner">
-          <strong>Safety &amp; verification note:</strong> Firmware (<code>hardware/firmware/crashbeacon_node.ino</code>) and parametric enclosure (<code>hardware/enclosure/crashbeacon_box.scad</code>) are provided as complete design files and have <em>not</em> yet been flashed/tested on physical ESP32 hardware. Always use an inline 2A fuse + TVS diode on vehicle 12V lines and avoid airbag zones.
         </div>
       </div>
     </section>
 
     <!-- TAB 5: AUTHORITY FIX-LIST -->
-    <section id="tab-authority" class="tab-panel">
+    <section id="tab-authority" class="tab-panel" role="tabpanel" aria-labelledby="nav-authority">
       <div class="kpi-row" id="authKpis"></div>
-
       <div class="card">
         <div class="card-head">
           <div>
             <div class="card-title">Prioritized Road-Hazard Fix List (45 m Spatial Clusters)</div>
-            <div class="card-note">Combines crashes, harsh jolts (1.6&ndash;4.0 g) &amp; driver reports &mdash; ranked 0&ndash;100</div>
+            <div class="card-note">Crashes, harsh jolts (1.6&ndash;4.0 g) &amp; reports ranked 0&ndash;100 for road authorities</div>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <div style="display:flex; gap:7px; flex-wrap:wrap;">
             <a href="/api/export.csv" class="btn btn-teal">Export CSV</a>
             <a href="/api/export.geojson" class="btn">Export GeoJSON</a>
-            <button class="btn" id="resetEventsBtn">Reset Demo Data</button>
+            <button class="btn" id="resetEventsBtn">Reset Demo</button>
           </div>
         </div>
-
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr>
-                <th>Priority</th>
-                <th>Location / Breaker</th>
-                <th>Marked</th>
-                <th>Crashes</th>
-                <th>Jolts</th>
-                <th>Reports</th>
-                <th>Flags (F/T)</th>
-                <th>Peak G</th>
-                <th>Avg Spd</th>
-                <th>Recommended IRC Action</th>
-              </tr>
-            </thead>
+            <thead><tr><th>Priority</th><th>Location / Breaker</th><th>Marked</th><th>Crashes</th><th>Jolts</th><th>Reports</th><th>F/T Flags</th><th>Peak G</th><th>Avg Spd</th><th>Recommended IRC Action</th></tr></thead>
             <tbody id="fixListBody"></tbody>
           </table>
         </div>
       </div>
-
-      <div class="disclaimer-banner">
-        <strong>Sample dataset notice:</strong> Initial rows come from <code>data/initial_events.json</code> (synthetic illustrative events). Simulated SOS/jolt events append live during your session (persisted via server API or browser <code>localStorage</code> on serverless hosts).
-      </div>
     </section>
 
     <!-- TAB 6: BENCHMARKS & LIMITS -->
-    <section id="tab-benchmarks" class="tab-panel">
+    <section id="tab-benchmarks" class="tab-panel" role="tabpanel" aria-labelledby="nav-benchmarks">
       <div class="kpi-row" id="benchKpis"></div>
-
-      <div class="top-deck-row" style="margin-bottom:16px;">
+      <div class="top-deck-row" style="margin-bottom:14px;">
         <div class="card">
-          <div class="card-head">
-            <span class="card-title">Impact-Threshold Ablation Sweep (Core 12 Scenarios)</span>
-            <span class="card-note">eval/results.json</span>
-          </div>
+          <div class="card-head"><span class="card-title">Threshold Ablation Sweep (Core 12)</span><span class="card-note">eval/results.json</span></div>
           <div class="table-wrap">
             <table>
-              <thead>
-                <tr>
-                  <th>Threshold</th><th>TP</th><th>TN</th><th>FP</th><th>FN</th><th>Precision</th><th>Recall</th><th>Accuracy</th>
-                </tr>
-              </thead>
+              <thead><tr><th>Thr</th><th>TP</th><th>TN</th><th>FP</th><th>FN</th><th>Prec</th><th>Rec</th><th>Acc</th></tr></thead>
               <tbody id="ablationBody"></tbody>
             </table>
           </div>
-          <div class="card-note" style="white-space:normal; margin-top:8px;">Multi-cue fusion (rollover + speed-drop + free-fall guard) keeps FP=0 even at 2.5g; 4.2g provides margin against real highway vibration noise.</div>
         </div>
-
         <div class="card">
-          <div class="card-head">
-            <span class="card-title">1,000 km Virtual Soak Breakdown (50 Hz · 3M Samples)</span>
-            <span class="card-note" id="soakMetaNote">Run: npm run benchmark</span>
-          </div>
-          <div id="soakDetails" style="font-size:0.82rem; display:flex; flex-direction:column; gap:8px;"></div>
+          <div class="card-head"><span class="card-title">1,000 km Virtual Soak (50 Hz)</span><span class="card-note" id="soakMetaNote">npm run benchmark</span></div>
+          <div id="soakDetails" style="font-size:0.8rem; display:flex; flex-direction:column; gap:7px;"></div>
         </div>
       </div>
-
-      <div class="card" style="margin-bottom:16px;">
-        <div class="card-head">
-          <span class="card-title">Full 14-Scenario Matrix (12 Core + 2 Deliberate Boundary Stress Tests)</span>
-          <span class="card-note">Reproduce via <code>npm test &amp;&amp; npm run benchmark</code></span>
-        </div>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-head"><span class="card-title">14-Scenario Matrix (12 Core + 2 Honest Stress Limits)</span><span class="card-note">npm test &amp;&amp; npm run benchmark</span></div>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr>
-                <th>Status</th><th>Scenario</th><th>Category</th><th>Peak G</th><th>Warn?</th><th>Crash?</th><th>Latency</th><th>SMS</th><th>Rejection / Note</th>
-              </tr>
-            </thead>
+            <thead><tr><th>Status</th><th>Scenario</th><th>Category</th><th>Peak G</th><th>Warn?</th><th>Crash?</th><th>Latency</th><th>SMS</th><th>Note</th></tr></thead>
             <tbody id="scenarioTableBody"></tbody>
           </table>
         </div>
       </div>
-
       <div class="card">
-        <div class="card-head">
-          <span class="card-title">Where CrashBeacon Fails &amp; Real-World Constraints</span>
-          <span class="card-note">Explicit engineering limitations</span>
-        </div>
+        <div class="card-head"><span class="card-title">Where CrashBeacon Fails &amp; Real-World Limits</span><span class="card-note">Honest engineering boundaries</span></div>
         <div class="limits-grid">
-          <div class="limit-card">
-            <h4>1. Destroyed Phone / Battery Cutoff</h4>
-            If impact destroys the phone before dispatch finishes, no app can alert. Addressed optionally by the ESP32 + 18650 Black-Box Node (see Hardware tab).
-          </div>
-          <div class="limit-card">
-            <h4>2. Zero Cellular Signal (Deep Rural / Tunnel)</h4>
-            SMS and data both fail with zero bars. Alerts queue locally and retry immediately when any tower reconnects.
-          </div>
-          <div class="limit-card">
-            <h4>3. Hard Phone Drop at a Red Light (Edge FP)</h4>
-            Scenario 14: phone tumbling to 72&deg; rest tilt onto concrete right as a car halts triggers FP; the 10-second cancel countdown catches conscious false alarms.
-          </div>
-          <div class="limit-card">
-            <h4>4. Low-Speed Scrapes &amp; Play Store SMS Policy</h4>
-            22 km/h fender-bender (2.52 g) stays below the 4.2 g threshold. Silent Android <code>SEND_SMS</code> requires APK sideload or gateway during pilot.
-          </div>
+          <div class="limit-card"><h4>1. Destroyed Phone / Power Loss</h4>App alone cannot alert if handset dies; optional ESP32 + 18650 Black-Box addresses this.</div>
+          <div class="limit-card"><h4>2. Zero Signal (Tunnels / Dead Zones)</h4>SMS &amp; data both fail offline; local outbox retries on tower reconnect.</div>
+          <div class="limit-card"><h4>3. Red-Light Phone Drop (72&deg; Tilt)</h4>Scenario 14 edge FP; 10 s cancel UI catches conscious false alarms.</div>
+          <div class="limit-card"><h4>4. Low-Speed Scrape &amp; Play Store SMS</h4>22 km/h scrape (2.52 g) below 4.2 g car thr; silent Android <code>SEND_SMS</code> needs APK sideload/gateway.</div>
         </div>
       </div>
     </section>
   </main>
 
+  <script src="/vendor/three.min.js"></script>
+  <script src="/vendor/leaflet.js"></script>
   <script type="module" src="/app.js"></script>
 </body>
 </html>

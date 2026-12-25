@@ -1,11 +1,16 @@
-const CACHE_NAME = 'crashbeacon-v2';
+const CACHE_NAME = 'crashbeacon-v3';
 const ASSETS = [
   '/',
   '/index.html',
   '/styles.css',
   '/app.js',
+  '/hologram3d.js',
+  '/realMap.js',
   '/icon.svg',
   '/manifest.webmanifest',
+  '/vendor/three.min.js',
+  '/vendor/leaflet.js',
+  '/vendor/leaflet.css',
   '/engine/geo.js',
   '/engine/i18n.js',
   '/engine/breakerWarning.js',
